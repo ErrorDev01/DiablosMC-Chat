@@ -127,7 +127,9 @@ export function mapArgumentsToOptions(args, commandData) {
     }
   } else if (hasSubcommands) {
     if (args.length > 0) {
-      const resolvedSubcommand = resolveSubcommandAlias(args[0]);
+      // An exact subcommand name wins over an alias (music "stop" is not "end").
+      const typed = args[0].toLowerCase();
+      const resolvedSubcommand = subcommands.some((s) => s.name === typed) ? typed : resolveSubcommandAlias(args[0]);
       logger.debug(
         `Looking for subcommand: ${resolvedSubcommand}, available: ${subcommands.map((s) => s.name).join(', ')}`,
       );
@@ -200,7 +202,7 @@ export function mapArgumentsToOptions(args, commandData) {
     getChannel: (name) => options[name] || null,
     getRole: (name) => options[name] || null,
     getInteger: (name) => options[name] ? parseInt(options[name]) : null,
-    getBoolean: (name) => options[name] === 'true',
+    getBoolean: (name) => options[name] ? ['true', 'on', 'yes', '1'].includes(options[name].toLowerCase()) : null,
     getSubcommand: () => subcommandName,
     getSubcommandGroup: () => subcommandGroupName,
     validateRequired: () => ({

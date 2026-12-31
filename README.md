@@ -141,7 +141,7 @@ Music uses [Lavalink v4](https://github.com/lavalink-devs/Lavalink) via [Riffy](
    ```
    Remove or rename `lavalink/nodes.json` so the bot falls back to those env vars.
 3. Override nodes inline with `LAVALINK_NODES` (JSON array) or point at another file with `LAVALINK_NODES_FILE`.
-4. Use `/play <song>` from a voice channel, or `/join` to connect without playing. Prefix shortcuts: `join`, `np`, `leave`, `pause`, `resume`, `skip`, `stop`, `volume <0-100>`, or `music <subcommand>`. Use `/nowplaying` and `/queue` for status; `/music` for loop, shuffle, seek, and other controls.
+4. Use `*play <song>` or `/play` from a voice channel. `*247` keeps the bot in the channel, including after restarts. Other commands: `*join`, `*leave`, `*pause`, `*resume`, `*skip`, `*stop`, `*queue`, `*np`, `*volume <0-100>`, `*loop <none|track|queue>`, `*shuffle`, `*seek <seconds>`, `*remove <n>`, `*move <from> <to>`. The prefix defaults to `*` (set `PREFIX` to change it).
 
 ### Using GitHub Container Registry
 

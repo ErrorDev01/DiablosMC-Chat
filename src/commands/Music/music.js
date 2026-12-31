@@ -100,7 +100,7 @@ export default {
                 .setName('247')
                 .setDescription('Toggle 24/7 mode (stay in voice channel when idle)')
                 .addBooleanOption((opt) =>
-                    opt.setName('enabled').setDescription('Enable or disable 24/7 mode').setRequired(true),
+                    opt.setName('enabled').setDescription('On or off (leave empty to toggle)'),
                 ),
         ),
 
