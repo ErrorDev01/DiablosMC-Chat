@@ -23,8 +23,8 @@ export const botConfig = {
     // 5 = Competing
     activities: [
       {
-        name: "Custom Status", // required by Discord API, not shown in the client
-        state: "to _ErrorPlayz",     // this is what people actually see
+        name: "_ErrorPlayz", // required by Discord API, not shown in the client
+        state: "DiablosMC on Top!",     // this is what people actually see
         type: 2,               // Custom
       },
     ],
