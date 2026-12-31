@@ -13,6 +13,7 @@ import {
     getQueuePageSize,
 } from './musicEmbeds.js';
 import { refreshPlayerMessage } from './playerHandler.js';
+import { saveStayChannel, getStayChannel, clearStayChannel } from './stayService.js';
 
 const YOUTUBE_URL_PATTERN = /(?:youtube\.com|youtu\.be)/i;
 const PLAYER_CONNECT_TIMEOUT_MS = 12_000;
@@ -189,9 +190,13 @@ export async function joinVoiceChannel(client, interaction) {
 
     player.setVolume(guildData.volume);
 
+    if (await getStayChannel(client, guildId)) {
+        await saveStayChannel(client, guildId, channel.id, interaction.channel.id);
+    }
+
     return successEmbed(
         'Joined Voice Channel',
-        `Connected to **${channel.name}**. Use /play to start music, or /music for playback controls.`,
+        `Connected to **${channel.name}**. Use play to start music, or 247 to keep me here.`,
     );
 }
 
@@ -510,14 +515,38 @@ export async function clearQueue(client, interaction) {
 }
 
 export async function setTwentyFourSeven(client, interaction, enabled) {
-    const guildData = getGuildMusicData(interaction.guild.id);
-    guildData.twentyFourSeven = enabled;
-    return successEmbed(
-        '24/7 Mode',
-        enabled
-            ? '24/7 mode enabled. The bot will stay in the voice channel when the queue ends.'
-            : '24/7 mode disabled. The bot will leave after 30 seconds of idle time.',
-    );
+    assertRiffyAvailable(client);
+
+    const guildId = interaction.guild.id;
+    const guildData = getGuildMusicData(guildId);
+    const enable = enabled ?? !(await getStayChannel(client, guildId));
+    let player = getPlayer(client, guildId);
+
+    if (player) {
+        assertCanControl(interaction.member, player);
+    }
+
+    if (enable) {
+        if (!player) {
+            assertLavalinkNodeAvailable(client);
+            await joinVoiceChannel(client, interaction);
+            player = getPlayer(client, guildId);
+        }
+        await saveStayChannel(client, guildId, player.voiceChannel, interaction.channel.id);
+        guildData.twentyFourSeven = true;
+        if (guildData.idleTimeout) {
+            clearTimeout(guildData.idleTimeout);
+            guildData.idleTimeout = null;
+        }
+        return successEmbed('24/7 Mode On', 'I will stay in this voice channel, and rejoin it after a restart or disconnect.');
+    }
+
+    await clearStayChannel(client, guildId);
+    guildData.twentyFourSeven = false;
+    if (player && !player.current && !player.queue.length) {
+        player.destroy();
+    }
+    return successEmbed('24/7 Mode Off', 'I will leave once there is nothing left to play.');
 }
 
 export function buildNowPlayingReply(client, guildId) {
@@ -598,6 +627,8 @@ export async function leaveVoiceChannel(client, interaction) {
     const channelName = channel?.name || 'voice channel';
     const guildData = getGuildMusicData(guildId);
 
+    await clearStayChannel(client, guildId);
+    guildData.twentyFourSeven = false;
     await destroyPlayerSession(client, guildId, player, guildData, { forceDisconnect: true });
 
     return successEmbed('Left Voice Channel', `Disconnected from **${channelName}**.`);

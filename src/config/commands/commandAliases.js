@@ -102,6 +102,8 @@ export const commandAliases = {
     'jtc': 'jointocreate',
     'jointocreate': 'jointocreate',
 
+    'p': 'play',
+    'q': 'queue',
     'np': 'nowplaying',
     'now': 'nowplaying',
 };

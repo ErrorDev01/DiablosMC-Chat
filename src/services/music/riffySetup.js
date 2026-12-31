@@ -3,6 +3,7 @@ import { GatewayDispatchEvents } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import lavalinkConfig from '../../config/music/lavalink.js';
 import { setupPlayerHandler } from './playerHandler.js';
+import { startStayMonitor } from './stayService.js';
 
 const require = createRequire(import.meta.url);
 const { Riffy } = require('riffy');
@@ -60,6 +61,7 @@ export function initializeMusic(client) {
 
 export function initRiffyAfterReady(client) {
     if (client.riffy && client.user?.id) {
+        startStayMonitor(client);
         client.riffy.init(client.user.id);
         logger.info('Riffy voice connection manager initialized.');
     }

@@ -56,7 +56,9 @@ async function handlePrefixCommand(message, client) {
 
     let { commandName, args } = parsed;
     const musicPrefixShortcut = commandName.toLowerCase();
-    const MUSIC_PREFIX_SHORTCUTS = new Set(['leave', 'pause', 'resume', 'skip', 'stop', 'volume']);
+    const MUSIC_PREFIX_SHORTCUTS = new Set([
+      'leave', 'pause', 'resume', 'skip', 'stop', 'volume', 'loop', 'shuffle', 'seek', 'remove', 'move', '247',
+    ]);
     if (MUSIC_PREFIX_SHORTCUTS.has(musicPrefixShortcut)) {
       commandName = 'music';
       args = [musicPrefixShortcut, ...args];
@@ -67,6 +69,12 @@ async function handlePrefixCommand(message, client) {
     const resolvedCommandName = resolveCommandAlias(commandName);
     logger.info(`Resolved command name: ${resolvedCommandName}`);
     const command = client.commands.get(resolvedCommandName);
+
+    // Song names are free text: keep every word and apostrophe as one argument.
+    if (resolvedCommandName === 'play') {
+      const query = message.content.slice(prefix.length).trim().replace(/^\S+\s*/, '');
+      args = query ? [query] : [];
+    }
 
     if (!command) {
       logger.warn(`Command not found: ${resolvedCommandName}`);
